@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Djoudi djahid — FTTH</title>
+  <style>
+    :root {
+      --bg: #0f131a;
+      --card: #181e29;
+      --input: #222a38;
+      --border: #2f3a4d;
+      --text: #eef2f7;
+      --muted: #9aa7b8;
+      --accent: #1d6fe8;
+      --ok: #1f7a4c;
+      --danger: #8f2d38;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 14px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .container { max-width: 720px; margin: 0 auto; display: grid; gap: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 145px 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+    label { color: var(--muted); font-size: 14px; }
+    input[type="text"], input[type="tel"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--input);
+      color: var(--text);
+      font-size: 15px;
+    }
+    .radio-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 4px;
+    }
+    .radios { display: flex; gap: 16px; align-items: center; }
+    button {
+      padding: 11px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #283346;
+      color: var(--text);
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); border-color: var(--accent); }
+    .btn-ok { background: var(--ok); border-color: var(--ok); }
+    .btn-danger { background: var(--danger); border-color: var(--danger); }
+    .contractor-top {
+      display: grid;
+      grid-template-columns: 1fr 110px;
+      gap: 8px;
+    }
+    .file-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .post {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #121720;
+    }
+    .post img { width: 100%; display: block; max-height: 420px; object-fit: cover; }
+    .post-meta {
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .post-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 0 10px 10px;
+    }
+    .badge-ok { color: #6ee7b7; font-weight: 700; }
+    .sheets { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sheet-chip {
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--input);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .sheet-chip.active { border-color: var(--accent); background: #1a2b47; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="sheets" id="sheetsBar"></div>
+
+    <form class="card" id="ftthForm">
+      <div class="row">
+        <label for="beneficiaryName">اسم المستفيد :</label>
+        <input id="beneficiaryName" type="text" placeholder="أدخل اسم المستفيد" />
+      </div>
+      <div class="row">
+        <label for="mobilePhone">رقم الهاتف :</label>
+        <input id="mobilePhone" type="tel" inputmode="tel" placeholder="06 / 05 / 07..." />
+      </div>
+      <div class="row">
+        <label for="landlinePhone">رقم الهاتف الثابت :</label>
+        <input id="landlinePhone" type="tel" inputmode="tel" placeholder="033..." />
+      </div>
+      <div class="row">
+        <label for="kit">Kit:</label>
+        <input id="kit" type="text" />
+      </div>
+      <div class="row">
+        <label for="tast">Tast:</label>
+        <input id="tast" type="text" />
+      </div>
+      <div class="row">
+        <label for="parsmo">Parsmo:</label>
+        <input id="parsmo" type="text" />
+      </div>
+      <div class="row">
+        <label for="pon">Pon:</label>
+        <input id="pon" type="text" />
+      </div>
+      <div class="row">
+        <label for="iilo">Iilo:</label>
+        <input id="iilo" type="text" />
+      </div>
+      <div class="row">
+        <label for="spl">Spl:</label>
+        <input id="spl" type="text" />
+      </div>
+      <div class="radio-row">
+        <div class="radios">
+          <label><input type="radio" name="feuxAddrase" value="oui" /> oui</label>
+          <label><input type="radio" name="feuxAddrase" value="no" /> no</label>
+        </div>
+        <label>Feux addrase:</label>
+      </div>
+      <button type="button" id="newSheetBtn">+ ورقة جديدة</button>
+    </form>
+
+    <div class="card">
+      <h3 style="margin:0;">خانة المقاول (نشر الصور والمتابعة)</h3>
+      <div class="contractor-top">
+        <input id="photoNote" type="text" placeholder="ملاحظة قصيرة للصورة..." />
+        <select id="techSelect">
+          <option value="حسام">حسام</option>
+          <option value="حمادي">حمادي</option>
+          <option value="هشام">هشام</option>
+        </select>
+      </div>
+      <div class="file-bar">
+        <span id="fileName">Aucun fichier choisi</span>
+        <button type="button" id="pickFileBtn">Choisir un fichier</button>
+        <input id="photoInput" type="file" accept="image/*" hidden />
+      </div>
+      <button type="button" class="btn-primary" id="publishBtn">نشر الصورة</button>
+      <div id="postsList" style="display:grid; gap:10px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "ftth_djoudi_jahid_v3";
+    const fields = [
+      "beneficiaryName",
+      "mobilePhone",
+      "landlinePhone",
+      "kit",
+      "tast",
+      "parsmo",
+      "pon",
+      "iilo",
+      "spl"
+    ];
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+      activeIndex: 0,
+      sheets: [{}],
+      posts: []
+    };
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function renderSheets() {
+      const bar = document.getElementById("sheetsBar");
+      bar.innerHTML = "";
+      state.sheets.forEach((_, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sheet-chip" + (idx === state.activeIndex ? " active" : "");
+        btn.textContent = `ورقة ${idx + 1}`;
+        btn.onclick = () => {
+          state.activeIndex = idx;
+          saveState();
+          loadSheet();
+          renderSheets();
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    function loadSheet() {
+      const current = state.sheets[state.activeIndex] || {};
+      fields.forEach((id) => {
+        document.getElementById(id).value = current[id] || "";
+      });
+      document.querySelectorAll('input[name="feuxAddrase"]').forEach((r) => {
+        r.checked = current.feuxAddrase === r.value;
+      });
+    }
+
+    function bindFormEvents() {
+      fields.forEach((id) => {
+        document.getElementById(id).addEventListener("input", (e) => {
+          state.sheets[state.activeIndex][id] = e.target.value;
+          saveState();
+        });
+      });
+      document.querySelectorAll('input[name="feuxAddrase"]').forEach((r) => {
+        r.addEventListener("change", (e) => {
+          state.sheets[state.activeIndex].feuxAddrase = e.target.value;
+          saveState();
+        });
+      });
+      document.getElementById("newSheetBtn").addEventListener("click", () => {
+        state.sheets.push({});
+        state.activeIndex = state.sheets.length - 1;
+        saveState();
+        renderSheets();
+        loadSheet();
+      });
+    }
+
+    let pendingImage = "";
+    const photoInput = document.getElementById("photoInput");
+    document.getElementById("pickFileBtn").onclick = () => photoInput.click();
+    photoInput.onchange = () => {
+      const file = photoInput.files[0];
+      if (!file) return;
+      document.getElementById("fileName").textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = () => { pendingImage = reader.result; };
+      reader.readAsDataURL(file);
+    };
+
+    document.getElementById("publishBtn").onclick = () => {
+      if (!pendingImage) return;
+      const tech = document.getElementById("techSelect").value;
+      const note = document.getElementById("photoNote").value.trim();
+      const now = new Date().toLocaleString("ar-DZ");
+      state.posts.unshift({
+        id: Date.now(),
+        image: pendingImage,
+        tech,
+        note,
+        time: now,
+        approved: false
+      });
+      pendingImage = "";
+      photoInput.value = "";
+      document.getElementById("fileName").textContent = "Aucun fichier choisi";
+      document.getElementById("photoNote").value = "";
+      saveState();
+      renderPosts();
+    };
+
+    function renderPosts() {
+      const list = document.getElementById("postsList");
+      list.innerHTML = "";
+      state.posts.forEach((post) => {
+        const div = document.createElement("div");
+        div.className = "post";
+        div.innerHTML = `
+          <img src="${post.image}" alt="صورة المقاول" />
+          <div class="post-meta">
+            <span>${post.tech} — ${post.time}</span>
+            <span class="${post.approved ? "badge-ok" : ""}">${post.approved ? "صح ✓" : (post.note || "")}</span>
+          </div>
+          <div class="post-actions">
+            <button type="button" class="btn-danger" data-del="${post.id}">حذف</button>
+            <button type="button" class="btn-ok" data-ok="${post.id}">صح ✓</button>
+          </div>
+        `;
+        div.querySelector(`[data-del="${post.id}"]`).onclick = () => {
+          state.posts = state.posts.filter((p) => p.id !== post.id);
+          saveState();
+          renderPosts();
+        };
+        div.querySelector(`[data-ok="${post.id}"]`).onclick = () => {
+          post.approved = !post.approved;
+          saveState();
+          renderPosts();
+        };
+        list.appendChild(div);
+      });
+    }
+
+    renderSheets();
+    loadSheet();
+    bindFormEvents();
+    renderPosts();
+  </script>
+</body>
+</html>
